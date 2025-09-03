@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Spring Boot CRUD API - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff4757;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.online {
+            background: #2ed573;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 15px 15px 0 0;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            background: #f8f9fa;
+            color: #666;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab:hover {
+            background: #5a6fd8;
+            color: white;
+        }
+
+        .content {
+            background: white;
+            border-radius: 0 0 15px 15px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-success {
+            background: #2ed573;
+        }
+
+        .btn-success:hover {
+            background: #26d0a8;
+        }
+
+        .btn-warning {
+            background: #ffa502;
+        }
+
+        .btn-warning:hover {
+            background: #ff9f43;
+        }
+
+        .btn-danger {
+            background: #ff4757;
+        }
+
+        .btn-danger:hover {
+            background: #ff3742;
+        }
+
+        .btn-info {
+            background: #3742fa;
+        }
+
+        .btn-info:hover {
+            background: #2f3542;
+        }
+
+        .response-area {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .response-area.success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .response-area.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .endpoint-info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .endpoint-info h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .endpoint-info code {
+            background: #fff3e0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: white;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        ul {
+            list-style-type: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span class="status-indicator" id="statusIndicator"></span>
+            <span id="statusText">Verificando conexão...</span>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('home')">🏠 Home</button>
+            <button class="tab" onclick="showTab('usuarios')">👥 Usuários</button>
+            <button class="tab" onclick="showTab('produtos')">📦 Produtos</button>
+            <button class="tab" onclick="showTab('pedidos')">🛒 Pedidos</button>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Home Tab -->
+            <div id="home" class="tab-content active">
+                <h2>🏠 Bem-vindo ao Dashboard da API</h2>
+                <p>Esta é uma aplicação Spring Boot completa com operações CRUD para Usuários, Produtos e Pedidos.</p>
+                <br />
+
+                <div class="endpoint-info">
+                    <h4>📡 Endpoints Disponíveis:</h4>
+                    <ul>
+                        <li><code>GET /</code> - Página inicial</li>
+                        <li><code>GET /health</code> - Status da aplicação</li>
+                        <li><code>GET /api/usuarios</code> - Listar usuários</li>
+                        <li><code>POST /api/usuarios</code> - Criar usuário</li>
+                        <li><code>GET /api/produtos</code> - Listar produtos</li>
+                        <li><code>POST /api/produtos</code> - Criar produto</li>
+                        <li><code>GET /api/pedidos</code> - Listar pedidos</li>
+                        <li><code>POST /api/pedidos</code> - Criar pedido</li>
+                    </ul>
+                </div>
+
+                <div class="grid">
+                    <div class="card">
+                        <h3>👥 Usuários</h3>
+                        <p>Gerencie usuários do sistema com operações completas de CRUD.</p>
+                        <br />
+                        <button class="btn btn-info" onclick="showTab('usuarios')">Gerenciar Usuários</button>
+                    </div>
+                    <div class="card">
+                        <h3>📦 Produtos</h3>
+                        <p>Catálogo de produtos com controle de estoque e categorias.</p>
+                        <br />
+                        <button class="btn btn-info" onclick="showTab('produtos')">Gerenciar Produtos</button>
+                    </div>
+                    <div class="card">
+                        <h3>🛒 Pedidos</h3>
+                        <p>Sistema de pedidos com relacionamentos entre usuários e produtos.</p>
+                        <br />
+                        <button class="btn btn-info" onclick="showTab('pedidos')">Gerenciar Pedidos</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Usuarios Tab -->
+            <div id="usuarios" class="tab-content">
+                <h2>👥 Gerenciamento de Usuários</h2>
+                <br />
+                
+                <div class="endpoint-info">
+                    <h4>📡 Endpoints de Usuários:</h4>
+                    <ul>
+                        <li><code>POST /api/usuarios</code> - Criar </li>
+                        <li><code>GET /api/usuarios</code> - Listar </li>
+                        <li><code>GET /api/usuarios/{id}</code> - Buscar </li>
+                        <li><code>PUT /api/usuarios/{id}</code> - Atualizar </li>
+                        <li><code>DELETE /api/usuarios/{id}</code> - Excluir </li>
+                    </ul>                  
+                </div>
+
+                <form id="usuarioForm">
+                    <div class="grid">
+                        <div>
+                            <div class="form-group">
+                                <label for="usuarioNome">Nome:</label>
+                                <input type="text" id="usuarioNome" placeholder="Nome completo" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="usuarioEmail">Email:</label>
+                                <input type="email" id="usuarioEmail" placeholder="email@exemplo.com" required>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label for="usuarioSenha">Senha:</label>
+                                <input type="password" id="usuarioSenha" placeholder="Mínimo 6 caracteres" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="usuarioTelefone">Telefone:</label>
+                                <input type="text" id="usuarioTelefone" placeholder="(11) 99999-9999">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">✅ Criar Usuário</button>
+                    <button type="button" class="btn btn-info" onclick="listarUsuarios()">📋 Listar Usuários</button>
+                </form>
+
+                <div class="response-area" id="usuarioResponse"></div>
+            </div>
+
+            <!-- Produtos Tab -->
+            <div id="produtos" class="tab-content">
+                <h2>📦 Gerenciamento de Produtos</h2>
+                <br />
+                
+                <div class="endpoint-info">
+                    <h4>📡 Endpoints de Produtos:</h4>
+                    <ul>
+                        <li><code>POST /api/produtos</code> - Criar </li>
+                        <li><code>GET /api/produtos</code> - Listar </li>
+                        <li><code>GET /api/produtos/{id}</code> - Buscar </li>
+                        <li><code>PUT /api/produtos/{id}</code> - Atualizar </li>
+                        <li><code>DELETE /api/produtos/{id}</code> - Excluir </li>
+                    </ul>
+                </div>
+
+                <form id="produtoForm">
+                    <div class="grid">
+                        <div>
+                            <div class="form-group">
+                                <label for="produtoNome">Nome:</label>
+                                <input type="text" id="produtoNome" placeholder="Nome do produto" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="produtoDescricao">Descrição:</label>
+                                <textarea id="produtoDescricao" placeholder="Descrição detalhada" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label for="produtoPreco">Preço:</label>
+                                <input type="number" id="produtoPreco" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="produtoEstoque">Estoque:</label>
+                                <input type="number" id="produtoEstoque" placeholder="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="produtoCategoria">Categoria:</label>
+                                <input type="text" id="produtoCategoria" placeholder="Ex: Eletrônicos">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">✅ Criar Produto</button>
+                    <button type="button" class="btn btn-info" onclick="listarProdutos()">📋 Listar Produtos</button>
+                </form>
+
+                <div class="response-area" id="produtoResponse"></div>
+            </div>
+
+            <!-- Pedidos Tab -->
+            <div id="pedidos" class="tab-content">
+                <h2>🛒 Gerenciamento de Pedidos</h2>
+                <br />
+                
+                <div class="endpoint-info">
+                    <h4>📡 Endpoints de Pedidos:</h4>
+                        <ul>
+                            <li><code>POST /api/pedidos</code> - Criar </li>
+                            <li><code>GET /api/pedidos</code> - Listar </li>
+                            <li><code>GET /api/pedidos/{id}</code> - Buscar </li>
+                            <li><code>PUT /api/pedidos/{id}</code> - Atualizar </li>
+                            <li><code>DELETE /api/pedidos/{id}</code> - Excluir </li>
+                        </ul>
+                </div>
+
+                <form id="pedidoForm">
+                    <div class="grid">
+                        <div>
+                            <div class="form-group">
+                                <label for="pedidoUsuarioId">ID do Usuário:</label>
+                                <input type="number" id="pedidoUsuarioId" placeholder="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="pedidoQuantidade">Quantidade:</label>
+                                <input type="number" id="pedidoQuantidade" placeholder="1" required>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="form-group">
+                                <label for="pedidoValorTotal">Valor Total:</label>
+                                <input type="number" id="pedidoValorTotal" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="pedidoProdutoIds">IDs dos Produtos (separados por vírgula):</label>
+                                <input type="text" id="pedidoProdutoIds" placeholder="1,2,3" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">✅ Criar Pedido</button>
+                    <button type="button" class="btn btn-info" onclick="listarPedidos()">📋 Listar Pedidos</button>
+                </form>
+
+                <div class="response-area" id="pedidoResponse"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p style="display: inline-flex;"> 
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                    viewBox="0 0 24 24">
+                    <path fill="#fff"
+                        d="M12 1C5.923 1 1 5.923 1 12c0 4.867 3.149 8.979 7.521 10.436c.55.096.756-.233.756-.522c0-.262-.013-1.128-.013-2.049c-2.764.509-3.479-.674-3.699-1.292c-.124-.317-.66-1.293-1.127-1.554c-.385-.207-.936-.715-.014-.729c.866-.014 1.485.797 1.691 1.128c.99 1.663 2.571 1.196 3.204.907c.096-.715.385-1.196.701-1.471c-2.448-.275-5.005-1.224-5.005-5.432c0-1.196.426-2.186 1.128-2.956c-.111-.275-.496-1.402.11-2.915c0 0 .921-.288 3.024 1.128a10.2 10.2 0 0 1 2.75-.371c.936 0 1.871.123 2.75.371c2.104-1.43 3.025-1.128 3.025-1.128c.605 1.513.221 2.64.111 2.915c.701.77 1.127 1.747 1.127 2.956c0 4.222-2.571 5.157-5.019 5.432c.399.344.743 1.004.743 2.035c0 1.471-.014 2.654-.014 3.025c0 .289.206.632.756.522C19.851 20.979 23 16.854 23 12c0-6.077-4.922-11-11-11" />
+                </svg> <span style="margin-left: 5px;">catevildev - https://github.com/catevildev</span></p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+        let currentTab = 'home';
+
+        // Verificar status da API
+        async function checkStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    document.getElementById('statusIndicator').classList.add('online');
+                    document.getElementById('statusText').textContent = 'API Online - Funcionando perfeitamente!';
+                } else {
+                    throw new Error('API não está respondendo corretamente');
+                }
+            } catch (error) {
+                document.getElementById('statusIndicator').classList.remove('online');
+                document.getElementById('statusText').textContent = 'API Offline - Verifique se está rodando';
+            }
+        }
+
+        // Mostrar tab
+        function showTab(tabName) {
+            // Esconder todas as tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Mostrar tab selecionada
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            currentTab = tabName;
+        }
+
+        // Formulário de Usuário
+        document.getElementById('usuarioForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = {
+                nome: document.getElementById('usuarioNome').value,
+                email: document.getElementById('usuarioEmail').value,
+                senha: document.getElementById('usuarioSenha').value,
+                telefone: document.getElementById('usuarioTelefone').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/api/usuarios`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                showResponse('usuarioResponse', result, response.ok);
+
+                if (response.ok) {
+                    document.getElementById('usuarioForm').reset();
+                }
+            } catch (error) {
+                showResponse('usuarioResponse', { error: error.message }, false);
+            }
+        });
+
+        // Formulário de Produto
+        document.getElementById('produtoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = {
+                nome: document.getElementById('produtoNome').value,
+                descricao: document.getElementById('produtoDescricao').value,
+                preco: parseFloat(document.getElementById('produtoPreco').value),
+                quantidadeEstoque: parseInt(document.getElementById('produtoEstoque').value),
+                categoria: document.getElementById('produtoCategoria').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/api/produtos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                showResponse('produtoResponse', result, response.ok);
+
+                if (response.ok) {
+                    document.getElementById('produtoForm').reset();
+                }
+            } catch (error) {
+                showResponse('produtoResponse', { error: error.message }, false);
+            }
+        });
+
+        // Formulário de Pedido
+        document.getElementById('pedidoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const produtoIds = document.getElementById('pedidoProdutoIds').value
+                .split(',')
+                .map(id => parseInt(id.trim()))
+                .filter(id => !isNaN(id));
+
+            const formData = {
+                usuarioId: parseInt(document.getElementById('pedidoUsuarioId').value),
+                produtoIds: produtoIds,
+                quantidade: parseInt(document.getElementById('pedidoQuantidade').value),
+                valorTotal: parseFloat(document.getElementById('pedidoValorTotal').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/api/pedidos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                showResponse('pedidoResponse', result, response.ok);
+
+                if (response.ok) {
+                    document.getElementById('pedidoForm').reset();
+                }
+            } catch (error) {
+                showResponse('pedidoResponse', { error: error.message }, false);
+            }
+        });
+
+        // Listar Usuários
+        async function listarUsuarios() {
+            try {
+                const response = await fetch(`${API_BASE}/api/usuarios`);
+                const result = await response.json();
+                showResponse('usuarioResponse', result, response.ok);
+            } catch (error) {
+                showResponse('usuarioResponse', { error: error.message }, false);
+            }
+        }
+
+        // Listar Produtos
+        async function listarProdutos() {
+            try {
+                const response = await fetch(`${API_BASE}/api/produtos`);
+                const result = await response.json();
+                showResponse('produtoResponse', result, response.ok);
+            } catch (error) {
+                showResponse('produtoResponse', { error: error.message }, false);
+            }
+        }
+
+        // Listar Pedidos
+        async function listarPedidos() {
+            try {
+                const response = await fetch(`${API_BASE}/api/pedidos`);
+                const result = await response.json();
+                showResponse('pedidoResponse', result, response.ok);
+            } catch (error) {
+                showResponse('pedidoResponse', { error: error.message }, false);
+            }
+        }
+
+        // Mostrar resposta
+        function showResponse(elementId, data, isSuccess) {
+            const element = document.getElementById(elementId);
+            element.textContent = JSON.stringify(data, null, 2);
+            element.className = `response-area ${isSuccess ? 'success' : 'error'}`;
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            checkStatus();
+            // Verificar status a cada 10 segundos
+            setInterval(checkStatus, 10000);
+        });
+    </script>
+</body>
+
+</html>
